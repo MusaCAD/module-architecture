@@ -10,7 +10,7 @@
   ],
   "license": "LGPL-3.0-or-later",
   "author": "Pranay Kiran",
-  "description": "Grids, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door, window and room schedules, an area summary and sheet frames for building drawings.",
+  "description": "Grids, grid dimensions, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door, window and room schedules, an area summary and sheet frames for building drawings.",
   "homepage": "https://github.com/MusaCAD/module-architecture",
   "commands": [
     {
@@ -26,6 +26,13 @@
       "label": "Grid Lines",
       "description": "Draws structural grid lines with bubbles and labels, such as 1, 2, 3 or A, B, C.",
       "icon": "icons/grid-lines.svg"
+    },
+    {
+      "name": "GRIDDIM",
+      "alias": "GDM",
+      "label": "Dimension Grid",
+      "description": "Dimensions the spacing of the grid lines you pick: a chain from line to line, and the overall size.",
+      "icon": "icons/grid-dimension.svg"
     },
     {
       "name": "WALL",
@@ -145,7 +152,8 @@
       "tab": "Architecture",
       "panel": "Grid",
       "commands": [
-        "GRIDLINES"
+        "GRIDLINES",
+        "GRIDDIM"
       ]
     },
     {

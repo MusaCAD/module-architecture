@@ -3,6 +3,7 @@
 
 local edit = require "edit"
 local grid = require "grid"
+local griddim = require "griddim"
 local marks = require "marks"
 local opening = require "opening"
 local room = require "room"
@@ -14,6 +15,7 @@ local walls = require "wall"
 return {
     ARCHEDIT = edit.command,
     GRIDLINES = grid.command,
+    GRIDDIM = griddim.command,
     WALL = walls.command,
     ARCWALL = walls.arc,
     WALLUPDATE = walls.update,

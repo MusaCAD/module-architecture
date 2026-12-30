@@ -14,7 +14,7 @@ version, so the set is small on purpose. Contributions are welcome.
 
 ## Commands
 
-The commands are on two tabs of the ribbon. **Architecture** has the grid, the walls, doors, windows
+The commands are on two tabs of the ribbon. **Architecture** has the grid and its dimensions, the walls, doors, windows
 and stairs, and room tags. **Architecture Annotate** has the marks, the schedules and the sheet frame. The arrow under
 a button opens its kinds: Door has Single, Double, Sliding and Opening.
 
@@ -45,6 +45,15 @@ or horizontal ones (A, B, C), and type the spacings in millimetres: `4x6000,4500
 6000 and one of 4500, which makes six lines. The label
 counts on from the one you give, such as `A`, `AA` or `B7`. A check leaves out I and O. The lines are
 dash-dot, and the bubbles can be at both ends or at one.
+
+`GRIDDIM` (`GDM`) dimensions the spacing of grid lines. Pick one grid line, say what you want (a chain from line
+to line, the overall size, or both), and pick where the dimension line goes, beyond one end of the lines. It
+takes all the grid lines that run the same way and beside the one you picked, so a second grid elsewhere in
+the drawing is left alone. The dimensions start at the edge of the bubbles. They are ordinary dimensions of
+Musa CAD, linear for lines that run along an axis and aligned for turned ones, on the layer `A-ANNO-DIMS`. The
+text is written by the command, in millimetres whatever the unit of the drawing. The size of the text and the
+arrows is that of the current dimension style, so set its scale to the scale of the drawing first. Run the
+command again after the grid changed, and erase the old dimensions.
 
 ### Walls, doors and windows
 

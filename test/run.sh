@@ -268,4 +268,20 @@ row NUMBER 12
 row UNIT mm
 row SCALE 100
 
+# Dimensions of the spacing of grid lines: chain and overall, in millimetres whatever the unit.
+draw griddim griddim
+said "5 grid lines, 4 bays, 135 mm overall."
+said "3 grid lines, 2 bays, 80 mm overall."
+said "4 grid lines, 3 bays, 18000 mm overall."
+said "There is no grid line there."
+said "There is only one grid line in that direction."
+dimensions() { # how many dimensions a file has
+    tr -d '\r' < "$work/result.dxf" | awk 'NR % 2 { code = $1; next } code == 0 && $0 == "DIMENSION" { n++ } END { print n + 0 }'
+}
+text() { # a text of a dimension: group 1 with the value
+    tr -d '\r' < "$work/result.dxf" | awk -v want="$1" 'NR % 2 { code = $1; next } code == 1 && $0 == want { found = 1 } END { exit !found }' || { echo "no text $1"; exit 1; }
+}
+[ "$(dimensions)" = 11 ] || { echo "$(dimensions) dimensions, not 11"; exit 1; }
+for t in 30 45 135 40 6000 18000; do text "$t"; done
+
 echo ok

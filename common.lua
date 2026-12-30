@@ -23,6 +23,7 @@ common.LAYERS = {
     symbol = {"A-ANNO-SYMB", 0xC09000},
     table = {"A-ANNO-TABL", 0x808080},
     sheet = {"A-ANNO-TTLB", 0x808080},
+    dimension = {"A-ANNO-DIMS", 0x00A000},
 }
 
 --- Puts the references of a drawing on the layer of their kind.
