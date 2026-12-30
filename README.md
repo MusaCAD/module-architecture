@@ -7,10 +7,11 @@
 > because that version has no modules. Until the next release, use a nightly: Musa CAD
 > [built from source](https://wiki.musacad.org/developer/building/) from its `main` branch.
 
-Grid lines, walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door
-and window schedules for architectural and building drawings, as a module for
-[Musa CAD](https://musacad.org). It is written for Module API 1.0. Version 0.1.0 is the first
-version, so the set is small on purpose. Contributions are welcome.
+Grid lines and their dimensions, walls (straight, arc and crossing), doors, windows, stairs with landings,
+room tags, level and view marks, a north arrow, door, window and room schedules, an area summary and sheet
+frames with a title block, for architectural and building drawings, as a module for
+[Musa CAD](https://musacad.org). It is written for Module API 1.0. The set is small on purpose, and grows
+with each version. Contributions are welcome.
 
 ## Commands
 
@@ -33,7 +34,7 @@ does the same in a Musa CAD that has the `edit` setting of modules.
 - A door or window: kind, size, mark, material, remarks, and for a door the side it opens to and its
   hinge. The wall is cut again for the new size.
 - A room tag: name and number. Pick its outline again to read the area again.
-- A grid line: label, bubbles and length. A stair: its rise, steps, width and cut line.
+- A grid line: label, bubbles and length. A stair: its rise, steps, width, shape, landing, handrails and cut line.
 
 Blocks drawn by version 0.1.0 can be changed too. The form asks for their unit and scale, and a door
 or a window from that version keeps its symbol when the thickness of its wall changes.
@@ -165,11 +166,14 @@ change the size of the sheet. The north point is an arrow in a ring, pointing wh
 
 The Module API cannot change a block in place, so the walls are drawn again when something joins or cuts
 them. It also cannot follow a move: if you move a wall and not its doors, the doors stay behind until you
-move them too and run `WALLUPDATE`. There are no curtain walls, no
-elevations or sections made from the plan, and no 3D. [TAGS.md](TAGS.md) lists everything the blocks keep.
+move them too and run `WALLUPDATE`. It cannot set a dimension style either, so the size of the text of `GRIDDIM`
+follows the style you have, and a double-click needs a Musa CAD that has the `edit` setting. Arc walls do not
+join other walls, and a stair is not tied to a wall or a level. The title block has no logo. There are no
+curtain walls, no elevations or sections made from the plan, and no 3D. [TAGS.md](TAGS.md) lists everything the blocks keep.
 
 The symbols follow the practice of ISO 128 (line types and widths), ISO 4157 (names and numbers of
-rooms) and IS 962 (the letters D, W and V for the marks). The shapes and the words are my own.
+rooms), IS 962 (the letters D, W and V for the marks) and ISO 5457 (the sizes of sheets and the place of their
+frame). The shapes and the words are my own.
 
 ## Installing
 
