@@ -1,0 +1,32 @@
+WALL
+230
+Center
+Hatch
+mm
+100
+0,0
+8000,0
+
+WALL
+150
+Center
+Hatch
+mm
+100
+8000,0
+8000,4000
+
+EXPORT cross_plain.dxf
+2000
+WALL
+150
+Center
+Solid
+mm
+100
+4000,-3000
+4000,3000
+
+EXPORT cross_x.dxf
+2000
+WALLUPDATE

@@ -123,6 +123,13 @@ row AREA_M2 16.0000
 row RISERS 20
 row RISER_HEIGHT 168.75
 row LABEL "DN 16R"
+# A wall that crosses another one in the middle opens the faces of both. That is not drawn again
+# by WALLUPDATE, because it is the same.
+draw cross cross_x
+said "The 3 walls are up to date."
+[ "$(first_wall cross_plain.dxf)" != "$(first_wall cross_x.dxf)" ] || { echo "the crossing did not open the wall"; exit 1; }
+exactly WALL_ 3
+
 # Stairs with a landing, rails and the cut line, and a straight one changed into a U.
 draw stairs stairs
 said "20 risers of 150 mm in two flights of 10 and 10, treads of 250 mm, a landing of 1200 x 1200 mm."

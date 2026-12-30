@@ -59,6 +59,9 @@ Each wall is one block, and the module works out how it ends from the walls arou
 - A wall that ends on another wall stops at its face, and the face of the other wall is open between
   them: a T-join.
 - Walls in a line run on without a seam, and a step shows where their thicknesses differ.
+- Two walls that cross each other in the middle (an X) open the faces of both at the crossing, and the
+  later wall is not filled there, so a hatch is not drawn twice. A crossing is only worked out when the whole
+  of it is inside both walls.
 
 `WALLUPDATE` (`WLU`) does all of it again for the open space. Run it after you moved, stretched or
 erased a wall or an opening. A very sharp corner (less than about 15 degrees) is not mitred: both walls

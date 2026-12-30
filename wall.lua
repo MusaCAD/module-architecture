@@ -99,10 +99,61 @@ function walls.host(list, x, y, reach)
     return best, along, across
 end
 
+-- Where the band of wall b meets the two faces of wall a, as {{left face, right face}, ...} for the
+-- two edges of the band, in the coordinates of a. Nil when the axes do not cross inside both walls.
+local function band_on(a, b)
+    local det = a.ux * b.uy - a.uy * b.ux
+    if math.abs(det) < 0.02 then return nil end -- nearly parallel: not a crossing
+    -- The axes meet where a.p + a.u * s = b.p + b.u * r.
+    local dx, dy = b.ax - a.ax, b.ay - a.ay
+    local s = (dx * b.uy - dy * b.ux) / det
+    local sa = a.nx * b.ux + a.ny * b.uy -- the direction of b across a
+    local ca = a.ux * b.ux + a.uy * b.uy -- and along a
+    local out = {}
+    for _, edge in ipairs({b.t / 2, -b.t / 2}) do
+        local face = {}
+        for k, y in ipairs({a.t / 2, -a.t / 2}) do
+            local lambda = (y - edge * ca) / sa
+            face[k] = s + edge * -sa + lambda * ca
+        end
+        out[#out + 1] = face
+    end
+    return out, s
+end
+
+--- When two walls cross each other, with the whole crossing inside both: opens their faces there, and
+--- leaves the second one unfilled in the crossing.
+function walls.cross(a, b)
+    local on_a, sa = band_on(a, b)
+    local on_b, sb = band_on(b, a)
+    if not (on_a and on_b) then return end
+    local function inside(w, band)
+        for _, edge in ipairs(band) do
+            for _, x in ipairs(edge) do
+                if x < EPS or x > w.length - EPS then return false end
+            end
+        end
+        return true
+    end
+    if not (inside(a, on_a) and inside(b, on_b)) then return end
+    local function cut(w, band)
+        for k, faces in ipairs({w.cuts.L, w.cuts.R}) do
+            local lo, hi = math.min(band[1][k], band[2][k]), math.max(band[1][k], band[2][k])
+            faces[#faces + 1] = {lo, hi}
+        end
+    end
+    cut(a, on_a)
+    cut(b, on_b)
+    -- The gap in the fill of b: left and right face, in the order along the wall.
+    local first, second = on_b[1], on_b[2]
+    if first[1] > second[1] then first, second = second, first end
+    b.gaps[#b.gaps + 1] = {first[1], first[2], second[1], second[2]}
+end
+
 -- Works out the ends, the cuts of the faces and the holes of each wall.
 function walls.layout(list, openings)
     for _, w in ipairs(list) do
-        w.ends, w.cuts, w.holes, w.extra = {}, {L = {}, R = {}}, {}, {}
+        w.ends, w.cuts, w.holes, w.extra, w.gaps = {}, {L = {}, R = {}}, {}, {}, {}
     end
     local ends = {}
     for _, w in ipairs(list) do
@@ -198,6 +249,14 @@ function walls.layout(list, openings)
         end
     end
 
+    -- Two walls that cross each other: the faces of both are open where the other runs through, and
+    -- the later wall is not filled there, so a hatch is not drawn twice.
+    for i = 1, #list - 1 do
+        for j = i + 1, #list do
+            walls.cross(list[i], list[j])
+        end
+    end
+
     -- What each wall does at its two ends.
     for k, w in ipairs(list) do
         for i = 1, 2 do
@@ -274,16 +333,31 @@ function walls.sketch(w)
         s:line(local_x(w, x[1], x[2]), local_y(w, x[1], x[2]), local_x(w, x[3], x[4]), local_y(w, x[3], x[4]), "wide")
     end
     if w.fill ~= "None" then
-        -- The solid parts of the wall: between the holes.
+        -- The solid parts of the wall: between the holes, and between the places where another wall crosses.
+        local gaps = {}
+        for _, hole in ipairs(w.holes) do gaps[#gaps + 1] = {hole[1], hole[1], hole[2], hole[2]} end
+        for _, gap in ipairs(w.gaps) do gaps[#gaps + 1] = gap end
+        table.sort(gaps, function(x, y) return math.min(x[1], x[2]) < math.min(y[1], y[2]) end)
+        -- Gaps that touch or overlap are one.
+        local joined = {}
+        for _, gap in ipairs(gaps) do
+            local last = joined[#joined]
+            if last and (gap[1] <= last[3] + EPS or gap[2] <= last[4] + EPS) then
+                last[1], last[2] = math.min(last[1], gap[1]), math.min(last[2], gap[2])
+                last[3], last[4] = math.max(last[3], gap[3]), math.max(last[4], gap[4])
+            else
+                joined[#joined + 1] = {gap[1], gap[2], gap[3], gap[4]}
+            end
+        end
         local from_l, from_r = e1.l, e1.r
         local pieces = {}
-        for _, hole in ipairs(w.holes) do
-            pieces[#pieces + 1] = {from_l, from_r, hole[1], hole[1]}
-            from_l, from_r = hole[2], hole[2]
+        for _, gap in ipairs(joined) do
+            pieces[#pieces + 1] = {from_l, from_r, gap[1], gap[2]}
+            from_l, from_r = gap[3], gap[4]
         end
         pieces[#pieces + 1] = {from_l, from_r, e2.l, e2.r}
         for _, p in ipairs(pieces) do
-            if math.max(p[3] - p[1], p[4] - p[2]) > EPS then
+            if math.max(p[3] - p[1], p[4] - p[2]) > EPS and p[3] >= p[1] - EPS and p[4] >= p[2] - EPS then
                 local loop = {{p[2], -h}, {p[4], -h}, {p[3], h}, {p[1], h}}
                 if w.fill == "Solid" then s:fill({loop}) else s:hatch({loop}, w.hatch, 0) end
             end
