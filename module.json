@@ -10,7 +10,7 @@
   ],
   "license": "LGPL-3.0-or-later",
   "author": "Pranay Kiran",
-  "description": "Grids, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door, window and room schedules, an area summary for building drawings.",
+  "description": "Grids, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door, window and room schedules, an area summary and sheet frames for building drawings.",
   "homepage": "https://github.com/MusaCAD/module-architecture",
   "commands": [
     {
@@ -131,6 +131,13 @@
       "label": "Area Summary",
       "description": "Adds up the areas of the rooms by name, or brings the summary up to date.",
       "icon": "icons/area-summary.svg"
+    },
+    {
+      "name": "SHEETFRAME",
+      "alias": "SHT",
+      "label": "Sheet Frame",
+      "description": "Draws a sheet from A4 to A0 with its frame and a title block for building drawings.",
+      "icon": "icons/sheet-frame.svg"
     }
   ],
   "ribbon": [
@@ -278,6 +285,13 @@
         "WINDOWSCHEDULE",
         "ROOMSCHEDULE",
         "AREASUMMARY"
+      ]
+    },
+    {
+      "tab": "Architecture Annotate",
+      "panel": "Sheet",
+      "commands": [
+        "SHEETFRAME"
       ]
     }
   ],

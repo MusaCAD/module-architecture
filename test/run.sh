@@ -123,6 +123,35 @@ row AREA_M2 16.0000
 row RISERS 20
 row RISER_HEIGHT 168.75
 row LABEL "DN 16R"
+# Sheet frames with a title block, drawn at the scale of the drawing.
+draw sheet sheet
+said "A1 landscape at 1:100: 84100 x 59400 in the drawing."
+said "A4 portrait at 1:50, 1:20: 10.5 x 14.85 in the drawing."
+exactly SHEET_A1_LANDSCAPE_ 1
+exactly SHEET_A4_PORTRAIT_ 1
+for x in 84100 59400 83100 2000 1000; do number "$x"; done
+row PROJECT "Riverside Housing, Block B"
+row CLIENT "Mr and Mrs Rao"
+row ARCHITECT "Kiran and Partners"
+row TITLE "Ground floor plan"
+row DRAWING_NO A-101
+row SCALE 1:100
+row SCALE "1:50, 1:20"
+row SHEET_NAME "1 of 12"
+row DATE 2026-12-30
+row DRAWN_BY PK
+row CHECKED_BY AS
+row APPROVED_BY RN
+row STATUS "For approval"
+row REVISION P1
+row REV_1 P1
+row REVDESC_1 "First issue"
+row REVBY_1 PK
+row NORTH_ANGLE 60.000000
+row SHEET_SIZE A1
+row SHEET_SIZE A4
+row ORIENTATION Portrait
+
 # The room schedule and the area summary, made again in place after a new room.
 draw schedules schedules
 said "There are no room tags in the drawing. ROOMTAG makes them."

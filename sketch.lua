@@ -77,6 +77,41 @@ function sketch:add(other, dx, dy)
     return self
 end
 
+--- A copy of it made `f` times as large: the sizes of its lines, texts and hatches, not their lineweights.
+--- Plots tessellate the circles of a scaled block roughly, so a sheet is made this way, not by scaling its block.
+function sketch:scaled(f)
+    local out = sketch.new(self.unit * f)
+    local function points(list)
+        local copy = {bulges = list.bulges}
+        for i, p in ipairs(list) do copy[i] = {p[1] * f, p[2] * f} end
+        return copy
+    end
+    for _, e in ipairs(self.items) do
+        local c = {kind = e.kind, style = e.style, table.unpack(e)}
+        if e.kind == "line" then for i = 1, 4 do c[i] = e[i] * f end
+        elseif e.kind == "circle" or e.kind == "arc" then for i = 1, 3 do c[i] = e[i] * f end
+        elseif e.kind == "poly" then
+            c[1] = points(e[1])
+            c[2] = {}
+            for key, value in pairs(e[2]) do c[2][key] = value end
+            if e[2].width then c[2].width = e[2].width * f end
+            if e[2].widths then
+                c[2].widths = {}
+                for i, w in ipairs(e[2].widths) do c[2].widths[i] = {w[1] * f, w[2] * f} end
+            end
+        elseif e.kind == "hatch" then
+            c[1] = {}
+            for i, loop in ipairs(e[1]) do c[1][i] = points(loop) end
+            c[2] = e[2] * f
+        elseif e.kind == "text" then c[1], c[2], c[4] = e[1] * f, e[2] * f, e[4] * f
+        elseif e.kind == "value" then c[2], c[3], c[4] = e[2] * f, e[3] * f, e[4] * f
+        end
+        out.items[#out.items + 1] = c
+    end
+    for tag, value in pairs(self.values) do out.values[tag] = value end
+    return out
+end
+
 -- FNV-1a over what the shape is made of.
 local function checksum(items)
     local sum = 2166136261

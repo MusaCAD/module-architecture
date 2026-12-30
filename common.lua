@@ -22,6 +22,7 @@ common.LAYERS = {
     room = {"A-AREA-IDEN", 0x20A060},
     symbol = {"A-ANNO-SYMB", 0xC09000},
     table = {"A-ANNO-TABL", 0x808080},
+    sheet = {"A-ANNO-TTLB", 0x808080},
 }
 
 --- Puts the references of a drawing on the layer of their kind.

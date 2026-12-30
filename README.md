@@ -15,7 +15,7 @@ version, so the set is small on purpose. Contributions are welcome.
 ## Commands
 
 The commands are on two tabs of the ribbon. **Architecture** has the grid, the walls, doors, windows
-and stairs, and room tags. **Architecture Annotate** has the marks and the schedules. The arrow under
+and stairs, and room tags. **Architecture Annotate** has the marks, the schedules and the sheet frame. The arrow under
 a button opens its kinds: Door has Single, Double, Sliding and Opening.
 
 Every form asks for the unit of the drawing (mm, cm or m) and the scale. Building sizes are always
@@ -138,6 +138,19 @@ name, their area and its share of the whole, largest first. Both read the room t
 both are brought up to date where they stand when you run them again. The command line says when two rooms
 have the same number, and when a tag has no perimeter. The perimeter is kept in tags made by version 0.2.0
 or later: for an older tag, make it again with `ARCHEDIT` and pick its outline.
+
+### Sheets
+
+`SHEETFRAME` (`SHT`) draws a sheet from A4 to A0, landscape or portrait, with a frame, centring marks and a
+title block for building drawings. Give the unit and scale of the drawing, and the sheet is drawn at that
+scale: an A1 sheet at 1:100 in a drawing in millimetres is 84100 x 59400 units, and `SMARTPLOT` finds it and
+plots it on A1. The sheet is one block, `SHEET_A1_LANDSCAPE_...`, on the layer `A-ANNO-TTLB`.
+
+The title block has project, client, architect, drawing title, drawing number, sheet (such as `1 of 12`),
+scale, date, drawn, checked and approved by, status, the current revision, a table of four revisions and a
+north point. The form fills in the first revision. To fill in the rest later, double-click the title block
+and change its attributes. **Scale shown** can say more than one scale, such as `1:50, 1:20`; it does not
+change the size of the sheet. The north point is an arrow in a ring, pointing where you say north is: 90 is up.
 
 ## What it does not do yet
 

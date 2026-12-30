@@ -146,6 +146,28 @@ The area summary has one row for each name, largest area first.
 | `TOTAL_COUNT`, `TOTAL`, `TOTAL_SHARE` | yes | Number of rooms, total area and `100.0%` |
 | `ROWS`, `HEIGHT` | hidden | Number of rows, and text height |
 
+## Sheet frame: `SHEET_*` (layer `A-ANNO-TTLB`)
+
+The name goes on with the size and the orientation, as in `SHEET_A1_LANDSCAPE_...`. The block has its
+lower left corner at the insertion point and is drawn at the scale of the drawing, not scaled as a block.
+The tags are shown in the title block.
+
+| Tag | Shown | Value |
+|---|---|---|
+| `PROJECT`, `CLIENT`, `ARCHITECT` | yes | Project, client and architect |
+| `TITLE` | yes | Drawing title |
+| `DRAWING_NO` | yes | Drawing number |
+| `SHEET_NAME` | yes | The sheet, such as `1 of 12` |
+| `SCALE` | yes | The scale as shown, such as `1:100`. Not a number; the size of the sheet does not follow it |
+| `DATE` | yes | Date of issue, such as `2026-12-30` |
+| `DRAWN_BY`, `CHECKED_BY`, `APPROVED_BY` | yes | Who drew, checked and approved the drawing |
+| `STATUS` | yes | Status, such as `For approval` |
+| `REVISION` | yes | The current revision |
+| `REV_1`, `REVDATE_1`, `REVDESC_1`, `REVBY_1`, ... to `_4` | yes | Revision, date, description and who made it, in the table of revisions. Row 1 is at the top |
+| `SHEET_SIZE` | hidden | `A4`, `A3`, `A2`, `A1` or `A0` |
+| `ORIENTATION` | hidden | `Landscape` or `Portrait` |
+| `NORTH_ANGLE` | hidden | Direction of north in degrees counter-clockwise from the x axis, as drawn. Not there without a north point |
+
 ## Level mark: `LEVEL_*` (layer `A-ANNO-SYMB`)
 
 | Tag | Shown | Value |

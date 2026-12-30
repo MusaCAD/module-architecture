@@ -7,6 +7,7 @@ local marks = require "marks"
 local opening = require "opening"
 local room = require "room"
 local schedule = require "schedule"
+local sheet = require "sheet"
 local stair = require "stair"
 local walls = require "wall"
 
@@ -28,4 +29,5 @@ return {
     WINDOWSCHEDULE = schedule.windows,
     ROOMSCHEDULE = schedule.rooms,
     AREASUMMARY = schedule.areas,
+    SHEETFRAME = sheet.command,
 }
