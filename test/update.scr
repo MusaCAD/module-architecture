@@ -1,0 +1,33 @@
+WALL
+230
+Center
+None
+mm
+100
+0,0
+6000,0
+
+EXPORT plain.dxf
+2000
+DOOR
+Single
+900
+2100
+
+
+mm
+100
+1000,0
+1200,300
+
+EXPORT cut.dxf
+2000
+ERASE
+C
+900,-700
+1100,-300
+
+WALLUPDATE
+EXPORT restored.dxf
+2000
+WALLUPDATE

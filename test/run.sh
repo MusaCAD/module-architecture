@@ -1,0 +1,126 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-3.0-or-later
+# Copyright (C) 2026 Pranay Kiran
+# Runs each test script with the module and looks at the DXF files it gives.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+musacad=$(command -v "$1")
+work=$(mktemp -d)
+trap 'rm -r "$work"' EXIT
+mkdir "$work/modules"
+ln -s "$here" "$work/modules/architecture"
+cp "$here"/test/*.scr "$work"
+export MUSACAD_MODULES="$work/modules" QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME="$work/config"
+cd "$work"
+
+draw() { # a script that draws NAME.dxf and others
+    "$musacad" --script "$work/$1.scr" > "$work/log" || { cat "$work/log"; exit 1; }
+    cp "$work/$2.dxf" "$work/result.dxf"
+}
+has() { tr -d '\r' < "$work/result.dxf" | grep -qF -- "$1" || { echo "missing: $1"; exit 1; }; }
+number() { # a coordinate that is a line of its own
+    tr -d '\r' < "$work/result.dxf" | grep -qx -- "$1" || { echo "no coordinate $1"; exit 1; }
+}
+said() { grep -qF -- "$1" "$work/log" || { echo "not said: $1"; exit 1; }; }
+row() { # an attribute's tag and value: the value (1) comes before the tag (2)
+    tr -d '\r' < "$work/result.dxf" | awk -v tag="$1" -v want="$2" '
+        NR % 2 { code = $1; next } code == 1 { value = $0 } code == 2 && $0 == tag && value == want { found = 1 }
+        END { exit !found }' || { echo "$1 is not $2"; exit 1; }
+}
+placed() { # how often a block is placed
+    tr -d '\r' < "$work/result.dxf" | awk -v name="$1" '
+        NR % 2 { code = $1; next } code == 0 { insert = $0 == "INSERT" } insert && code == 2 && index($0, name) == 1 { n++ }
+        END { print n + 0 }'
+}
+exactly() { [ "$(placed "$1")" = "$2" ] || { echo "$1 is there $(placed "$1") times, not $2"; exit 1; }; }
+first_wall() { # the name of the first wall block placed in a file
+    tr -d '\r' < "$1" | awk 'NR % 2 { code = $1; next } code == 0 { insert = $0 == "INSERT" } insert && code == 2 && index($0, "WALL_") == 1 { print $0; exit }'
+}
+
+# Four walls with mitred corners and a partition that joins one of them in a T.
+draw walls walls
+said "4 walls, 20.00 m along the axis."
+said "2 more joined to the new ones."
+said "The thickness must be more than 0."
+exactly WALL_ 5
+row THICKNESS 230
+row THICKNESS 115
+row FILL Solid
+row FILL None
+for x in 5885 6115 -115 115; do number "$x"; done # the faces of the first wall run to the corners
+
+# A door cuts the wall, and erasing it and running WALLUPDATE closes the gap again.
+draw update plain
+"$musacad" --script "$work/update.scr" > "$work/log"
+said "1 of 1 walls drawn again."
+said "The 1 wall is up to date."
+[ "$(first_wall plain.dxf)" != "$(first_wall cut.dxf)" ] || { echo "the door did not cut the wall"; exit 1; }
+[ "$(first_wall plain.dxf)" = "$(first_wall restored.dxf)" ] || { echo "the wall was not closed again"; exit 1; }
+
+# Doors and windows on four walls, counted by mark in the schedules.
+draw openings openings
+for text in "DOOR_" "WINDOW_" "DOORSCHEDULE_" "WINDOWSCHEDULE_"; do has "$text"; done
+said "There is no wall there."
+said "There is a door or a window there already."
+said "Door D2: 1500 x 2100, double."
+said "Door D3: 1800 x 2100, sliding."
+said "Door D4: 1000 x 2100, opening."
+said "Window W1: 1200 x 1200, fixed."
+said "Window V1: 600 x 450, ventilator."
+said "The door schedule is up to date: 4 marks, 7 doors."
+said "The door schedule is up to date: 4 marks, 8 doors."
+said "The window schedule is up to date: 4 marks, 4 windows."
+exactly DOOR_ 8
+exactly WINDOW_ 4
+row MARK_1 D1
+row QTY_1 5
+row MATERIAL_1 Timber
+row TYPE_2 Double
+row TYPE_3 Sliding
+row TYPE_4 Opening
+row TOTAL 8
+row MARK_1 V1
+row MARK_4 W3
+row SILL_1 2100
+row OPEN 1500
+
+draw grid grid
+said "5 grid lines, 1 to 5."
+said "3 grid lines, H to K."
+said "\"4y6000\" is not a spacing."
+exactly GRID_ 8
+for label in 1 5 H J K; do row LABEL "$label"; done
+row LABEL_END 3
+
+draw symbols symbols
+for text in "LEVEL_" "SECTIONMARK_" "ELEVATIONMARK_" "NORTH_"; do has "$text"; done
+said "Level +3.150."
+said "Level -0.450."
+said "The cutting plane is shorter than 30 mm on the paper."
+said "North is 315.0 degrees counter-clockwise from up."
+row VALUE "+3.150"
+row NAME FFL
+row LEVEL -0.45
+row LABEL A
+row SHEET A-301
+row LABEL_END A
+row SHEET_END A-301
+row ANGLE 45.000000
+
+draw rooms rooms
+for text in "ROOMTAG_" "STAIR_"; do has "$text"; done
+said "20 risers of 150 mm, 19 treads of 250 mm, 4750 mm long."
+said "16 risers of 168.75 mm, 15 treads of 280 mm, 4200 mm long."
+said "2 x riser + going is 800 mm. Steps are comfortable between 550 and 700 mm."
+said "Living 1: 20.00 m2."
+said "There is no outline there."
+said "Hall 12: 16.00 m2."
+row NAME Living
+row AREA "20.00 m2"
+row AREA_M2 20.0000
+row NUMBER 12
+row AREA_M2 16.0000
+row RISERS 20
+row RISER_HEIGHT 168.75
+row LABEL "DN 16R"
+echo ok
