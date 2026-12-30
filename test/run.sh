@@ -123,6 +123,30 @@ row AREA_M2 16.0000
 row RISERS 20
 row RISER_HEIGHT 168.75
 row LABEL "DN 16R"
+# Stairs with a landing, rails and the cut line, and a straight one changed into a U.
+draw stairs stairs
+said "20 risers of 150 mm in two flights of 10 and 10, treads of 250 mm, a landing of 1200 x 1200 mm."
+said "20 risers of 150 mm in two flights of 8 and 12, treads of 250 mm, a landing of 1500 x 1200 mm."
+said "20 risers of 150 mm in two flights of 10 and 10, treads of 250 mm, a landing of 1100 x 1100 mm."
+said "16 risers of 168.75 mm in two flights of 8 and 8, treads of 260 mm, a landing of 1200 x 1000 mm."
+said "A stair with a landing needs at least 4 risers: two in each flight."
+said "Each flight needs at least 2 risers. The stair has 20."
+said "20 risers of 150 mm in two flights of 12 and 8, treads of 250 mm, a landing of 1200 x 1200 mm."
+exactly STAIR_ 6
+row SHAPE L-shaped
+row SHAPE U-shaped
+row SHAPE Straight
+row TURN Right
+row FIRST 10
+row FIRST 8
+row FIRST 12
+row LANDING 1500
+row GAP 150
+row GAP 200
+row RAILS Left
+row RAILS Both
+row CUT No
+
 # ARCHEDIT opens the forms of what was drawn and draws it again in its place.
 draw edit edit_b
 said "Grid line B, 7000 mm long."

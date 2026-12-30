@@ -94,7 +94,7 @@
       "name": "STAIR",
       "alias": "STR",
       "label": "Stair",
-      "description": "Draws a straight flight in plan with its risers, arrow and cut line.",
+      "description": "Draws a straight, L-shaped or U-shaped stair in plan with a landing, risers, handrails, arrow and cut line.",
       "icon": "icons/stair.svg"
     },
     {

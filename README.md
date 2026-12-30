@@ -81,11 +81,21 @@ plan symbols: they show the leaf and its swing, the sill lines and the glass, an
 
 ### Stairs
 
-`STAIR` (`STR`) draws a straight flight in plan. Give the rise from floor to floor and the riser you
-want. The number of risers is the nearest whole number, and the riser height is then even. The flight has
-a line for each riser, an arrow from a dot to a head, the text such as `UP 20R`, and a cut line 1200 mm
-above the floor: the treads above it are dashed. The command line says when 2 x riser + going is outside
-550 to 700 mm.
+`STAIR` (`STR`) draws a stair in plan: **Straight**, **L-shaped** (a quarter turn) or **U-shaped** (a half
+turn), the last two with a landing. Give the rise from floor to floor and the riser you want. The number
+of risers is the nearest whole number, and the riser height is then even. Each flight has a line for each
+riser, an arrow from a dot to a head that follows the stair round the landing, the text such as `UP 20R`,
+and a cut line 1200 mm above the floor: the treads above it are dashed, and so is the whole flight above
+a landing that is already higher.
+
+- **Turns to the** `Left` or `Right`, as you walk up.
+- **Risers in the first flight**: 0 gives half of them. Each flight needs at least 2.
+- **Depth of the landing**: 0 gives the width of the flight. In a U-shape you can leave a well between the
+  two flights.
+- **Handrails** `None`, `Left`, `Right` or `Both`, as you walk up. A rail is drawn as two thin lines with
+  an end at each side of the flight, and follows the stair round the landing.
+
+The command line says when 2 x riser + going is outside 550 to 700 mm.
 
 ### Rooms
 

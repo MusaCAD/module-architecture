@@ -131,16 +131,23 @@ The area is read when the tag is made. Make the tag again after the outline chan
 
 ## Stair: `STAIR_*` (layer `A-FLOR-STRS`)
 
-The flight is drawn in the drawing's own directions: its texts stay upright whatever way it goes.
+The stair is drawn in the drawing's own directions: its texts stay upright whatever way it goes. A
+stair with a landing is one block with all its flights.
 
 | Tag | Shown | Value |
 |---|---|---|
 | `LABEL` | yes | Text beside the flight, such as `UP 20R` |
-| `RISERS` | hidden | Number of risers |
+| `RISERS` | hidden | Number of risers, in all flights |
 | `RISER_HEIGHT` | hidden | Height of a riser in millimetres |
 | `GOING` | hidden | Going of a tread in millimetres |
-| `WIDTH` | hidden | Width of the flight in millimetres |
+| `WIDTH` | hidden | Width of a flight in millimetres |
 | `RISE` | hidden | Height from floor to floor in millimetres |
 | `DIRECTION` | hidden | `Up` or `Down` |
+| `SHAPE` | hidden | `Straight`, `L-shaped` or `U-shaped` |
+| `TURN` | hidden | `Left` or `Right`: the way a stair with a landing turns, as you walk up |
+| `FIRST` | hidden | Number of risers in the first flight. All of them for a straight stair |
+| `LANDING` | hidden | Depth of the landing in millimetres, along the first flight. Equal to the width when none was given |
+| `GAP` | hidden | Width of the well between the flights of a U-shaped stair, in millimetres |
+| `RAILS` | hidden | `None`, `Left`, `Right` or `Both`: the sides that have a handrail, as you walk up |
 | `CUT` | hidden | `Yes` when the flight has a cut line, else `No` |
-| `ANGLE` | hidden | The way the flight goes, in degrees counter-clockwise from the x axis |
+| `ANGLE` | hidden | The way the first flight goes, in degrees counter-clockwise from the x axis |
