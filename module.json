@@ -1,0 +1,51 @@
+{
+  "id": "architecture",
+  "name": "Architecture",
+  "version": "0.1.0",
+  "api": "1.0",
+  "capabilities": [
+    "draw",
+    "read",
+    "erase"
+  ],
+  "license": "LGPL-3.0-or-later",
+  "author": "Pranay Kiran",
+  "description": "Grids, walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door and window schedules for building drawings.",
+  "homepage": "https://github.com/MusaCAD/module-architecture",
+  "commands": [
+    {
+      "name": "WALL",
+      "alias": "WAL",
+      "label": "Wall",
+      "description": "Draws walls as two parallel lines with a thickness, with clean corners and T-joins."
+    },
+    {
+      "name": "WALLUPDATE",
+      "alias": "WLU",
+      "label": "Update Walls",
+      "description": "Joins the walls and cuts the openings again after something changed."
+    },
+    {
+      "name": "DOOR",
+      "alias": "DRP",
+      "label": "Door",
+      "description": "Places a single, double or sliding door, or an opening, on a wall and cuts the wall."
+    },
+    {
+      "name": "WINDOW",
+      "alias": "WDW",
+      "label": "Window",
+      "description": "Places a window on a wall and cuts the wall."
+    }
+  ],
+  "ribbon": [
+    {
+      "tab": "Architecture",
+      "panel": "Walls",
+      "commands": [
+        "WALL",
+        "WALLUPDATE"
+      ]
+    }
+  ]
+}
