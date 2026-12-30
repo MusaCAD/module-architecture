@@ -6,6 +6,7 @@
 -- WALLUPDATE can do it again after anything changed.
 
 local common = require "common"
+local arcwall = require "arcwall"
 local sketch = require "sketch"
 
 local walls = {}
@@ -381,24 +382,27 @@ end
 function walls.refresh(d, added, openings, ctx)
     ctx = ctx or {}
     local current = ctx.current or cad.current()
-    local list = walls.read(current)
-    for _, w in ipairs(list) do
-        local c = ctx.change and ctx.change[w.ref.id]
+    local list, arcs = walls.read(current), arcwall.read(current)
+    local function apply(w)
+        local c = ctx.change and w.ref and ctx.change[w.ref.id]
         if c then
             for k, value in pairs(c) do w[k] = value end
             w.edited = true
         end
     end
+    for _, w in ipairs(list) do apply(w) end
+    for _, w in ipairs(arcs) do apply(w) end
     for _, w in ipairs(added or {}) do list[#list + 1] = w end
+    for _, w in ipairs(ctx.arcs or {}) do arcs[#arcs + 1] = w end
     local all = walls.openings(current, ctx.skip)
     for _, o in ipairs(openings or {}) do all[#all + 1] = o end
     walls.layout(list, all)
+    arcwall.layout(arcs, all)
     local erase, drawn = {}, 0
-    for _, w in ipairs(list) do
-        local s = walls.sketch(w)
-        local name = s:name("WALL")
+    local function draw(w, s, prefix, x, y, angle)
+        local name = s:name(prefix)
         if w.edited or not (w.ref and w.ref.block == name) then
-            local r = s:place(d, "WALL", w.ax, w.ay, {angle = math.atan(w.uy, w.ux)})
+            local r = s:place(d, prefix, x, y, {angle = angle})
             if w.ref then
                 local layer = w.ref.layer
                 pcall(d.add_layer, d, layer) -- the layer of the open drawing stays as it is
@@ -410,11 +414,14 @@ function walls.refresh(d, added, openings, ctx)
             drawn = drawn + 1
         end
     end
+    for _, w in ipairs(list) do draw(w, walls.sketch(w), "WALL", w.ax, w.ay, math.atan(w.uy, w.ux)) end
+    for _, w in ipairs(arcs) do draw(w, arcwall.sketch(w), "ARCWALL", w.cx, w.cy, w.start) end
     if ctx.redo then
         for _, o in ipairs(all) do
             if o.ref and o.wall and o.wall.edited and ctx.redo(d, o, o.wall) then erase[#erase + 1] = o.ref end
         end
     end
+    for _, w in ipairs(arcs) do list[#list + 1] = w end
     return erase, drawn, list
 end
 
@@ -500,6 +507,8 @@ function walls.edit(e, redo)
     cad.echo("Wall: " .. common.number(v.thickness) .. " mm thick, " .. v.fill:lower() .. " fill." ..
                  (drawn > 1 and " " .. (drawn - 1) .. " more drawn again to fit." or ""))
 end
+
+function walls.arc() arcwall.command(walls.refresh) end
 
 function walls.update()
     local d = cad.drawing()

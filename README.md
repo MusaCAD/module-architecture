@@ -24,12 +24,12 @@ their size on paper: a 2.5 mm text is 250 units at 1:100 in a drawing in millime
 
 ### Changing what you drew
 
-`ARCHEDIT` (`ARE`) opens the form of a grid line, wall, door, window, stair or room tag with the
+`ARCHEDIT` (`ARE`) opens the form of a grid line, wall, arc wall, door, window, stair or room tag with the
 values it was drawn with. Change them, and it is drawn again in its place, on its layer. The values
 are in the attributes of the block, so it works after you moved, turned or copied it. A double-click
 does the same in a Musa CAD that has the `edit` setting of modules.
 
-- A wall: thickness and fill. The walls it meets, and the doors and windows on it, are drawn again to fit.
+- A wall or an arc wall: thickness and fill. The walls it meets, and the doors and windows on it, are drawn again to fit.
 - A door or window: kind, size, mark, material, remarks, and for a door the side it opens to and its
   hinge. The wall is cut again for the new size.
 - A room tag: name and number. Pick its outline again to read the area again.
@@ -62,6 +62,14 @@ Each wall is one block, and the module works out how it ends from the walls arou
 - Two walls that cross each other in the middle (an X) open the faces of both at the crossing, and the
   later wall is not filled there, so a hatch is not drawn twice. A crossing is only worked out when the whole
   of it is inside both walls.
+
+`ARCWALL` (`AWL`) draws a wall along an arc. Pick the start, a point on the arc and the end, as for a
+three-point arc. The thickness, the line you draw (centre, left or right face) and the fill are as for a
+wall; for a left face the wall is on the inside of a line that goes round counter-clockwise. An arc wall
+is at most 340 degrees round. It is one block, with its centre at the insertion point. Doors and windows
+go on it the same way, and they are cut with two radial lines: the sill and glass lines of a window are
+arcs, and a leaf stands on the chord between the jambs. **An arc wall does not join other walls**: its ends
+are square, and a straight wall that meets it keeps its own end.
 
 `WALLUPDATE` (`WLU`) does all of it again for the open space. Run it after you moved, stretched or
 erased a wall or an opening. A very sharp corner (less than about 15 degrees) is not mitred: both walls
@@ -128,7 +136,7 @@ doors do not agree, and the doors that have no mark. The remarks are attributes 
 
 The Module API cannot change a block in place, so the walls are drawn again when something joins or cuts
 them. It also cannot follow a move: if you move a wall and not its doors, the doors stay behind until you
-move them too and run `WALLUPDATE`. The first version has no walls drawn as arcs, no curtain walls, no
+move them too and run `WALLUPDATE`. There are no curtain walls, no
 elevations or sections made from the plan, and no 3D. [TAGS.md](TAGS.md) lists everything the blocks keep.
 
 The symbols follow the practice of ISO 128 (line types and widths), ISO 4157 (names and numbers of

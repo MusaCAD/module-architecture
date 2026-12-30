@@ -14,6 +14,7 @@ return {
     ARCHEDIT = edit.command,
     GRIDLINES = grid.command,
     WALL = walls.command,
+    ARCWALL = walls.arc,
     WALLUPDATE = walls.update,
     DOOR = opening.door,
     WINDOW = opening.window,

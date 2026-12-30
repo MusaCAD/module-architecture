@@ -17,6 +17,7 @@ local edit = {}
 local KINDS = {
     {"GRID_", grid.edit},
     {"WALL_", function(e) walls.edit(e, opening.redo) end},
+    {"ARCWALL_", function(e) walls.edit(e, opening.redo) end},
     {"DOOR_", opening.edit},
     {"WINDOW_", opening.edit},
     {"STAIR_", stair.edit},

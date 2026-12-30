@@ -10,7 +10,7 @@
   ],
   "license": "LGPL-3.0-or-later",
   "author": "Pranay Kiran",
-  "description": "Grids, walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door and window schedules for building drawings.",
+  "description": "Grids, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door and window schedules for building drawings.",
   "homepage": "https://github.com/MusaCAD/module-architecture",
   "commands": [
     {
@@ -33,6 +33,13 @@
       "label": "Wall",
       "description": "Draws walls as two parallel lines with a thickness, with clean corners and T-joins.",
       "icon": "icons/wall.svg"
+    },
+    {
+      "name": "ARCWALL",
+      "alias": "AWL",
+      "label": "Arc Wall",
+      "description": "Draws a wall along an arc, with doors and windows on it.",
+      "icon": "icons/arc-wall.svg"
     },
     {
       "name": "WALLUPDATE",
@@ -125,6 +132,7 @@
       "panel": "Building",
       "commands": [
         "WALL",
+        "ARCWALL",
         "DOOR",
         "WINDOW",
         "STAIR",

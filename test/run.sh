@@ -130,6 +130,27 @@ said "The 3 walls are up to date."
 [ "$(first_wall cross_plain.dxf)" != "$(first_wall cross_x.dxf)" ] || { echo "the crossing did not open the wall"; exit 1; }
 exactly WALL_ 3
 
+# A wall along an arc, with doors and windows cut into it.
+draw arcs arcs_c
+said "Arc wall, radius 3250 mm, 134.8 degrees, 7.64 m along the axis."
+said "The three points are on a line. Use WALL for a straight wall."
+said "The radius is too small for the thickness: the centre of the arc would be inside the wall."
+said "An arc wall is at most 340 degrees round. Draw it in two."
+said "1 of 2 walls drawn again."
+said "Wall: 300 mm thick, solid fill."
+said "Window W9: 1400 x 1200, sliding."
+exactly ARCWALL_ 1
+exactly WALL_ 1
+exactly DOOR_ 1
+exactly WINDOW_ 3
+row ARCHFORM arcwall
+row RADIUS 3250
+row THICKNESS 300
+row FILL Solid
+row MARK W9
+row WALLT 300
+row TYPE Sliding
+
 # Stairs with a landing, rails and the cut line, and a straight one changed into a U.
 draw stairs stairs
 said "20 risers of 150 mm in two flights of 10 and 10, treads of 250 mm, a landing of 1200 x 1200 mm."

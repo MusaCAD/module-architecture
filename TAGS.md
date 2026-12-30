@@ -11,7 +11,7 @@ Find the blocks by the beginning of their name. What follows it is a checksum of
 change. Lengths in the attributes are in the units of the drawing unless the table says millimetres.
 Each kind of block is on a layer of its own, named after the usual building layers.
 
-Each wall, door and window is its own block, placed where it is. A door or window sits at the
+Each wall, arc wall, door and window is its own block, placed where it is. A door or window sits at the
 middle of its opening, on the axis of the wall, with the same angle as the wall or turned half way
 round. `WALLUPDATE` reads these places to cut the walls again.
 
@@ -20,7 +20,7 @@ form again. A double-click on one does the same in a Musa CAD that has it.
 
 | Tag | Shown | Value |
 |---|---|---|
-| `ARCHFORM` | hidden | The kind: `grid`, `wall`, `door`, `window`, `stair` or `room`. A double-click looks for this tag |
+| `ARCHFORM` | hidden | The kind: `grid`, `wall`, `arcwall`, `door`, `window`, `stair` or `room`. A double-click looks for this tag |
 | `UNIT` | hidden | The unit of the drawing when it was drawn: `mm`, `cm` or `m` |
 | `SCALE` | hidden | The scale it was drawn for, such as `100` for 1:100 |
 
@@ -55,7 +55,25 @@ start of the axis, and its angle the way the wall goes.
 How the ends join and where the openings are is not stored. It follows from the other walls and from
 the `OPEN` of the doors and windows that are on the wall.
 
+## Arc wall: `ARCWALL_*` (layer `A-WALL`)
+
+The block has its centre at the insertion point, and the wall starts at the angle of the block and goes
+counter-clockwise.
+
+| Tag | Shown | Value |
+|---|---|---|
+| `RADIUS` | hidden | Radius of the axis |
+| `SWEEP` | hidden | The angle the wall goes round, in degrees |
+| `THICKNESS` | hidden | Thickness of the wall |
+| `FILL` | hidden | `None`, `Solid` or `Hatch` |
+| `HATCH` | hidden | Scale of the hatch |
+
+Openings are cut from the doors and windows on the wall, as for a straight wall. The `ARCHFORM` of the
+block is `arcwall`.
+
 ## Door: `DOOR_*` (layer `A-DOOR`) and window: `WINDOW_*` (layer `A-GLAZ`)
+
+On an arc wall a door or window sits on the axis, and its angle is the direction of the wall there.
 
 | Tag | Shown | Value |
 |---|---|---|

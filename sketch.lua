@@ -37,7 +37,7 @@ end
 function sketch:rectangle(x1, y1, x2, y2, style)
     return self:poly({{x1, y1}, {x2, y1}, {x2, y2}, {x1, y2}}, {closed = true, style = style})
 end
---- A hatch inside loops of points.
+--- A hatch inside loops of points. A loop can have `bulges`, as in a polyline, for arcs.
 function sketch:hatch(loops, scale, angle) return add(self, "hatch", "thin", loops, scale or 1, angle or 0) end
 --- The inside of loops of points, filled.
 function sketch:fill(loops) return add(self, "hatch", "thin", loops, 1, 0, "SOLID") end
@@ -58,7 +58,7 @@ function sketch:hidden(tag, value, height) return self:value(tag, value, 0, 0, h
 function sketch:add(other, dx, dy)
     dx, dy = dx or 0, dy or 0
     local function moved(points)
-        local out = {}
+        local out = {bulges = points.bulges}
         for i, p in ipairs(points) do out[i] = {p[1] + dx, p[2] + dy} end
         return out
     end
@@ -151,7 +151,7 @@ function sketch:draw(d, dx, dy)
                                {height = e[4], align = e[5], hidden = e[6], prompt = e[7]})
         elseif e.kind == "hatch" then
             local loops = {}
-            for i, loop in ipairs(e[1]) do loops[i] = d:polyline(moved(loop), {closed = true}) end
+            for i, loop in ipairs(e[1]) do loops[i] = d:polyline(moved(loop), {closed = true, bulges = loop.bulges}) end
             made = d:hatch(loops, {pattern = e[4], scale = e[2], angle = e[3]})
             for _, loop in ipairs(loops) do loop:delete() end
         end
