@@ -10,7 +10,7 @@
   ],
   "license": "LGPL-3.0-or-later",
   "author": "Pranay Kiran",
-  "description": "Grids, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door and window schedules for building drawings.",
+  "description": "Grids, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door, window and room schedules, an area summary for building drawings.",
   "homepage": "https://github.com/MusaCAD/module-architecture",
   "commands": [
     {
@@ -117,6 +117,20 @@
       "label": "Window Schedule",
       "description": "Lists the windows of the drawing by mark, or brings the list up to date.",
       "icon": "icons/window-schedule.svg"
+    },
+    {
+      "name": "ROOMSCHEDULE",
+      "alias": "RSC",
+      "label": "Room Schedule",
+      "description": "Lists the rooms of the drawing with their number, name, area and perimeter, or brings the list up to date.",
+      "icon": "icons/room-schedule.svg"
+    },
+    {
+      "name": "AREASUMMARY",
+      "alias": "ASM",
+      "label": "Area Summary",
+      "description": "Adds up the areas of the rooms by name, or brings the summary up to date.",
+      "icon": "icons/area-summary.svg"
     }
   ],
   "ribbon": [
@@ -261,7 +275,9 @@
       "panel": "Schedules",
       "commands": [
         "DOORSCHEDULE",
-        "WINDOWSCHEDULE"
+        "WINDOWSCHEDULE",
+        "ROOMSCHEDULE",
+        "AREASUMMARY"
       ]
     }
   ],

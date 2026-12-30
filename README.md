@@ -112,7 +112,7 @@ The command line says when 2 x riser + going is outside 550 to 700 mm.
 
 `ROOMTAG` (`RMT`) reads the area of a closed polyline (a rectangle, a closed `PLINE`) or a circle you
 pick, and puts the name, number and area at its middle, or where you click. The area comes from the
-outline, arcs included, in square metres. The next number is the highest one in the drawing plus one.
+outline, arcs included, in square metres. The tag keeps the perimeter too, for the room schedule. The next number is the highest one in the drawing plus one.
 
 ### Marks
 
@@ -131,6 +131,13 @@ draws a circle with a pointer toward the view it names.
 space, one row for each mark, with the type, size, material, quantity and remarks, and a total. Run the
 command again and the table is brought up to date where it stands. The command line names marks whose
 doors do not agree, and the doors that have no mark. The remarks are attributes you can edit.
+
+`ROOMSCHEDULE` (`RSC`) lists the room tags of the open space, by number: number, name, area and perimeter,
+with the total at the foot. `AREASUMMARY` (`ASM`) adds the areas up by room name: how many rooms have the
+name, their area and its share of the whole, largest first. Both read the room tags, not the outlines, and
+both are brought up to date where they stand when you run them again. The command line says when two rooms
+have the same number, and when a tag has no perimeter. The perimeter is kept in tags made by version 0.2.0
+or later: for an older tag, make it again with `ARCHEDIT` and pick its outline.
 
 ## What it does not do yet
 

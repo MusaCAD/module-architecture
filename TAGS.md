@@ -120,6 +120,32 @@ Row 1 is the first mark, below the headings.
 
 The area is read when the tag is made. Make the tag again after the outline changed.
 
+## Room schedule: `ROOMSCHEDULE_*` and area summary: `AREASUMMARY_*` (layer `A-ANNO-TABL`)
+
+The room schedule lists the room tags by number; row 1 is the first, below the headings.
+
+| Tag | Shown | Value |
+|---|---|---|
+| `NUMBER_1`, `NUMBER_2`, ... | yes | Number of the room |
+| `NAME_1`, ... | yes | Name |
+| `AREA_1`, ... | yes | Area in square metres, such as `20.00` |
+| `PERIMETER_1`, ... | yes | Perimeter in metres. `-` when the tag has none |
+| `TOTAL` | yes | Total area |
+| `TOTAL_PERIMETER` | yes | Total perimeter |
+| `ROWS` | hidden | Number of rows |
+| `HEIGHT` | hidden | Text height |
+
+The area summary has one row for each name, largest area first.
+
+| Tag | Shown | Value |
+|---|---|---|
+| `NAME_1`, ... | yes | Name of the rooms in the row. Rooms are the same when their names are the same without case |
+| `COUNT_1`, ... | yes | How many rooms have the name |
+| `AREA_1`, ... | yes | Their area in square metres |
+| `SHARE_1`, ... | yes | Their share of the total, such as `35.0%` |
+| `TOTAL_COUNT`, `TOTAL`, `TOTAL_SHARE` | yes | Number of rooms, total area and `100.0%` |
+| `ROWS`, `HEIGHT` | hidden | Number of rows, and text height |
+
 ## Level mark: `LEVEL_*` (layer `A-ANNO-SYMB`)
 
 | Tag | Shown | Value |

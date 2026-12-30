@@ -26,4 +26,6 @@ return {
     STAIR = stair.command,
     DOORSCHEDULE = schedule.doors,
     WINDOWSCHEDULE = schedule.windows,
+    ROOMSCHEDULE = schedule.rooms,
+    AREASUMMARY = schedule.areas,
 }

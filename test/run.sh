@@ -123,6 +123,32 @@ row AREA_M2 16.0000
 row RISERS 20
 row RISER_HEIGHT 168.75
 row LABEL "DN 16R"
+# The room schedule and the area summary, made again in place after a new room.
+draw schedules schedules
+said "There are no room tags in the drawing. ROOMTAG makes them."
+said "The room schedule is up to date: 4 rooms, 51.14 m2."
+said "The area summary is up to date: 3 names, 51.14 m2."
+said "The room schedule is up to date: 5 rooms, 57.14 m2."
+said "The area summary is up to date: 4 names, 57.14 m2."
+said "Number 5 is on 2 rooms."
+exactly ROOMSCHEDULE_ 1
+exactly AREASUMMARY_ 1
+row NUMBER_1 1
+row NAME_1 Living
+row AREA_1 20.00
+row PERIMETER_1 18.00
+row PERIMETER_3 6.28
+row NUMBER_5 12
+row TOTAL 57.14
+row TOTAL_PERIMETER 66.28
+row ROWS 5
+row COUNT_3 2
+row AREA_3 15.14
+row SHARE_1 35.0%
+row TOTAL_COUNT 5
+row TOTAL_SHARE 100.0%
+row ROWS 4
+
 # A wall that crosses another one in the middle opens the faces of both. That is not drawn again
 # by WALLUPDATE, because it is the same.
 draw cross cross_x
