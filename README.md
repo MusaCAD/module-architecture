@@ -22,6 +22,22 @@ Every form asks for the unit of the drawing (mm, cm or m) and the scale. Buildin
 typed in millimetres. The unit turns them into drawing units, and the scale gives the texts and bubbles
 their size on paper: a 2.5 mm text is 250 units at 1:100 in a drawing in millimetres.
 
+### Changing what you drew
+
+`ARCHEDIT` (`ARE`) opens the form of a grid line, wall, door, window, stair or room tag with the
+values it was drawn with. Change them, and it is drawn again in its place, on its layer. The values
+are in the attributes of the block, so it works after you moved, turned or copied it. A double-click
+does the same in a Musa CAD that has the `edit` setting of modules.
+
+- A wall: thickness and fill. The walls it meets, and the doors and windows on it, are drawn again to fit.
+- A door or window: kind, size, mark, material, remarks, and for a door the side it opens to and its
+  hinge. The wall is cut again for the new size.
+- A room tag: name and number. Pick its outline again to read the area again.
+- A grid line: label, bubbles and length. A stair: its rise, steps, width and cut line.
+
+Blocks drawn by version 0.1.0 can be changed too. The form asks for their unit and scale, and a door
+or a window from that version keeps its symbol when the thickness of its wall changes.
+
 ### Grid
 
 `GRIDLINES` (`GRL`) draws a row of grid lines with bubbles and labels. Choose vertical lines (1, 2, 3)

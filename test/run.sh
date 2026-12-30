@@ -123,4 +123,42 @@ row AREA_M2 16.0000
 row RISERS 20
 row RISER_HEIGHT 168.75
 row LABEL "DN 16R"
+# ARCHEDIT opens the forms of what was drawn and draws it again in its place.
+draw edit edit_b
+said "Grid line B, 7000 mm long."
+said "Door D9: 1500 x 2100, double."
+said "Window W7: 1800 x 1200, sliding."
+said "Wall: 340 mm thick, solid fill. 2 more drawn again to fit."
+said "20 risers of 165 mm, 19 treads of 260 mm, 4940 mm long."
+said "Wall: 280 mm thick, hatch fill. 2 more drawn again to fit."
+said "Entrance 12: 17.98 m2."
+said "There is nothing to change there."
+said "This is not one of the blocks of this module."
+exactly GRID_ 2
+exactly WALL_ 4
+exactly DOOR_ 1
+exactly WINDOW_ 1
+exactly STAIR_ 1
+exactly ROOMTAG_ 1
+for kind in grid wall door window stair room; do row ARCHFORM "$kind"; done
+row LABEL B
+row THICKNESS 340
+row FILL Solid
+row MARK D9
+row TYPE Double
+row REMARKS "Check me"
+row SIDE Right
+row HINGE End
+row OPEN 1500
+row WALLT 280
+row MARK W7
+row MATERIAL Alu
+row DIRECTION Down
+row RISER_HEIGHT 165
+row CUT No
+row NAME Entrance
+row NUMBER 12
+row UNIT mm
+row SCALE 100
+
 echo ok

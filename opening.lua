@@ -140,6 +140,40 @@ end
 local last = {door = {type = "Single", width = 900, height = 2100, material = "", mark = ""},
               window = {type = "Fixed", width = 1200, height = 1200, sill = 900, material = "", mark = ""}}
 
+local function mm(x) return common.number(math.floor(x * 1000 + 0.5) / 1000) end
+
+--- Draws a door or window into `d` at the middle of its opening on a wall, and gives the reference.
+--- `p` has: what ("door" or "window"), type, width, height and sill in millimetres, material,
+--- remarks, mark, side (1 left of the wall, -1 right) and hinge (-1 start of the wall, 1 end), unit
+--- and scale, the thickness of the wall in drawing units, its angle, and x, y: the middle.
+function opening.make(d, p)
+    local v = {unit = p.unit, scale = p.scale}
+    local w = common.real(p.width, v)
+    local readable = p.angle > -HALF_PI + 1e-6 and p.angle <= HALF_PI + 1e-6
+    local values = {
+        {"TYPE", p.type}, {"WIDTH", mm(p.width)}, {"HEIGHT", mm(p.height)},
+        {"SILL", p.what == "window" and mm(p.sill) or "0"}, {"MATERIAL", p.material}, {"REMARKS", p.remarks},
+        {"OPEN", string.format("%.10g", w)}, {"WALLT", string.format("%.10g", p.thickness)},
+        {"SIDE", p.side > 0 and "Left" or "Right"}, {"HINGE", p.hinge > 0 and "End" or "Start"},
+    }
+    local s = opening.sketch({
+        kind = p.what, type = p.type, width = w, thickness = p.thickness, leaf = math.min(common.real(40, v), p.thickness / 4),
+        height_text = common.paper(2.5, v), mark = p.mark, side = p.side, hinge = p.hinge, flip = not readable, values = values,
+    })
+    common.record(s, p.what, p.unit, p.scale)
+    local ref = s:place(d, p.what == "door" and "DOOR" or "WINDOW", p.x, p.y, {angle = readable and p.angle or p.angle + math.pi})
+    return ref, w
+end
+
+--- Whether an opening of width `w` at `along` on a wall is clear of the others: they are {x, y, width}.
+local function free(others, wall, along, w)
+    for _, o in ipairs(others) do
+        local ox, oy = walls.local_x(wall, o.x, o.y), walls.local_y(wall, o.x, o.y)
+        if math.abs(oy) <= wall.t / 2 and math.abs(ox - along) < (o.width + w) / 2 - 1e-6 then return false end
+    end
+    return true
+end
+
 local function place(what)
     local kinds = what == "door" and DOOR_KINDS or WINDOW_KINDS
     local l = last[what]
@@ -187,12 +221,7 @@ local function place(what)
             along = math.min(math.max(along, w / 2), wall.length - w / 2)
             local cx, cy = wall.ax + wall.ux * along, wall.ay + wall.uy * along
             local angle = math.atan(wall.uy, wall.ux)
-            local taken = false
-            for _, o in ipairs(others) do
-                local ox, oy = walls.local_x(wall, o.x, o.y), walls.local_y(wall, o.x, o.y)
-                if math.abs(oy) <= wall.t / 2 and math.abs(ox - along) < (o.width + w) / 2 - 1e-6 then taken = true end
-            end
-            if taken then
+            if not free(others, wall, along, w) then
                 cad.echo("There is a door or a window there already.")
             else
                 local side, hinge = 1, -1
@@ -204,7 +233,6 @@ local function place(what)
                         if math.abs(qx - along) > 1e-9 then hinge = qx > along and 1 or -1 end
                     end
                 end
-                local mm = function(x) return common.number(math.floor(x * 1000 + 0.5) / 1000) end
                 local sig = table.concat({v.type, mm(v.width), mm(v.height), what == "window" and mm(v.sill) or "0"}, "|")
                 local mark = common.plain(v.mark)
                 if mark == "" then
@@ -216,34 +244,108 @@ local function place(what)
                         by_kind[sig] = mark
                     end
                 end
-                local readable = angle > -HALF_PI + 1e-6 and angle <= HALF_PI + 1e-6
-                local values = {
-                    {"TYPE", v.type}, {"WIDTH", mm(v.width)}, {"HEIGHT", mm(v.height)},
-                    {"SILL", what == "window" and mm(v.sill) or "0"}, {"MATERIAL", common.plain(v.material)}, {"REMARKS", ""},
-                    {"OPEN", string.format("%.10g", w)}, {"WALLT", string.format("%.10g", wall.t)},
-                }
-                local s = opening.sketch({
-                    kind = what, type = v.type, width = w, thickness = wall.t, leaf = math.min(common.real(40, v), wall.t / 4),
-                    height_text = common.paper(2.5, v), mark = mark, side = side, hinge = hinge, flip = not readable, values = values,
+                local r = opening.make(d, {
+                    what = what, type = v.type, width = v.width, height = v.height, sill = v.sill, material = common.plain(v.material),
+                    remarks = "", mark = mark, side = side, hinge = hinge, unit = v.unit, scale = v.scale, thickness = wall.t,
+                    angle = angle, x = cx, y = cy,
                 })
-                local prefix = what == "door" and "DOOR" or "WINDOW"
-                local r = s:place(d, prefix, cx, cy, {angle = readable and angle or angle + math.pi})
                 common.layer(d, what, r)
                 pending[#pending + 1] = {x = cx, y = cy, angle = angle, width = w}
                 others[#others + 1] = pending[#pending]
                 count = count + 1
-                cad.echo(prefix:sub(1, 1) .. prefix:sub(2):lower() .. " " .. mark .. ": " .. mm(v.width) .. " x " .. mm(v.height) .. ", " ..
-                             v.type:lower() .. ".")
+                local prefix = what == "door" and "Door" or "Window"
+                cad.echo(prefix .. " " .. mark .. ": " .. mm(v.width) .. " x " .. mm(v.height) .. ", " .. v.type:lower() .. ".")
             end
         end
     end
     if count == 0 then return end
-    local erase = walls.refresh(d, {}, pending)
+    local erase = walls.refresh(d, {}, pending, {current = current})
     cad.place(d, {0, 0})
     if #erase > 0 then cad.erase(erase) end
 end
 
 function opening.door() place("door") end
 function opening.window() place("window") end
+
+--- Draws an opening again because its wall changed thickness. Gives true when it did. A door or
+--- window drawn by version 0.1.0 does not know its side and hinge, and stays as it is.
+function opening.redo(d, o, wall)
+    local a = o.ref:attributes()
+    if not (a.SIDE and a.HINGE and a.TYPE and tonumber(a.WIDTH) and tonumber(a.HEIGHT)) then return false end
+    local unit, scale, kept = common.recorded(a)
+    if not kept then return false end
+    local what = o.ref.block:sub(1, 4) == "DOOR" and "door" or "window"
+    local r = opening.make(d, {
+        what = what, type = a.TYPE, width = tonumber(a.WIDTH), height = tonumber(a.HEIGHT), sill = tonumber(a.SILL) or 0,
+        material = a.MATERIAL or "", remarks = a.REMARKS or "", mark = a.MARK or "", side = a.SIDE == "Left" and 1 or -1,
+        hinge = a.HINGE == "End" and 1 or -1, unit = unit, scale = scale, thickness = wall.t, angle = math.atan(wall.uy, wall.ux),
+        x = o.x, y = o.y,
+    })
+    local layer = o.ref.layer
+    pcall(d.add_layer, d, layer)
+    r.layer = layer
+    return true
+end
+
+--- ARCHEDIT: a door or a window again, in its place on its wall.
+function opening.edit(e)
+    local ref = e.ref
+    local what = ref.block:sub(1, 4) == "DOOR" and "door" or "window"
+    local a = ref:attributes()
+    local unit, scale = common.recorded(a)
+    local kinds = what == "door" and DOOR_KINDS or WINDOW_KINDS
+    local l = last[what]
+    local function kind_of(t) for _, k in ipairs(kinds) do if k == t then return k end end return l.type end
+    local fields = {
+        {key = "type", label = "Kind", type = "choice", choices = kinds, default = kind_of(a.TYPE)},
+        {key = "width", label = "Opening width (mm)", type = "number", default = tonumber(a.WIDTH) or l.width},
+        {key = "height", label = "Height (mm)", type = "number", default = tonumber(a.HEIGHT) or l.height},
+    }
+    if what == "window" then fields[#fields + 1] = {key = "sill", label = "Sill height (mm)", type = "number", default = tonumber(a.SILL) or l.sill} end
+    fields[#fields + 1] = {key = "material", label = "Material", default = a.MATERIAL or ""}
+    fields[#fields + 1] = {key = "remarks", label = "Remarks", default = a.REMARKS or ""}
+    fields[#fields + 1] = {key = "mark", label = "Mark", default = a.MARK or ""}
+    if what == "door" then
+        fields[#fields + 1] = {key = "side", label = "Opens to the", type = "choice", choices = {"Left", "Right"}, default = a.SIDE == "Right" and "Right" or "Left"}
+        fields[#fields + 1] = {key = "hinge", label = "Hinge at the", type = "choice", choices = {"Start", "End"}, default = a.HINGE == "End" and "End" or "Start"}
+    end
+    for _, f in ipairs(common.scale_fields(unit, scale)) do fields[#fields + 1] = f end
+    local v = ask.form(what == "door" and "Door" or "Window", fields)
+    if not v then return end
+    local problem = common.positive(v.width, "The width") or common.positive(v.height, "The height") or common.check_scale(v) or
+                        (what == "window" and v.sill < 0 and "The sill height cannot be less than 0.") or nil
+    if problem then cad.echo(problem) return end
+    common.remember_scale(v)
+
+    local list = walls.read(e.drawing)
+    local c = ref.position
+    local wall, along = walls.host(list, c.x, c.y, function(x) return x.t end)
+    if not wall then
+        cad.echo("There is no wall under it. Move it onto a wall, run WALLUPDATE, and try again.")
+        return
+    end
+    local w = common.real(v.width, v)
+    if wall.length < w then cad.echo("The wall is shorter than the " .. what .. ".") return end
+    along = math.min(math.max(along, w / 2), wall.length - w / 2)
+    local cx, cy = wall.ax + wall.ux * along, wall.ay + wall.uy * along
+    local others = walls.openings(e.drawing, {[ref.id] = true})
+    if not free(others, wall, along, w) then cad.echo("It would run into another door or window.") return end
+    local mark = common.plain(v.mark)
+    if mark == "" then mark = common.plain(a.MARK) end
+    local angle = math.atan(wall.uy, wall.ux)
+    local d = cad.drawing()
+    local r = opening.make(d, {
+        what = what, type = v.type, width = v.width, height = v.height, sill = v.sill, material = common.plain(v.material),
+        remarks = common.plain(v.remarks), mark = mark, side = (v.side or a.SIDE) == "Right" and -1 or 1,
+        hinge = (v.hinge or a.HINGE) == "End" and 1 or -1, unit = v.unit, scale = v.scale, thickness = wall.t, angle = angle, x = cx, y = cy,
+    })
+    local layer = ref.layer
+    pcall(d.add_layer, d, layer)
+    r.layer = layer
+    local erase = walls.refresh(d, {}, {{x = cx, y = cy, angle = angle, width = w}}, {current = e.drawing, skip = {[ref.id] = true}})
+    cad.place(d, {0, 0})
+    cad.erase({ref, table.unpack(erase)})
+    cad.echo((what == "door" and "Door " or "Window ") .. mark .. ": " .. mm(v.width) .. " x " .. mm(v.height) .. ", " .. v.type:lower() .. ".")
+end
 
 return opening

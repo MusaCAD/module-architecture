@@ -32,6 +32,15 @@ function common.layer(d, kind, refs)
     for _, r in ipairs(refs) do r.layer = layer[1] end
 end
 
+--- Places a sketch as a block where an old reference is, with its angle (or `angle`) and on its layer.
+function common.put(d, s, prefix, old, angle)
+    local r = s:place(d, prefix, old.position.x, old.position.y, {angle = angle or old.angle})
+    local layer = old.layer
+    pcall(d.add_layer, d, layer) -- the layer of the open drawing stays as it is
+    r.layer = layer
+    return r
+end
+
 function common.plain(text) return (tostring(text or ""):match("^%s*(.-)%s*$")) end
 
 --- 3 as "3", 2.5 as "2.5".
@@ -40,12 +49,33 @@ function common.number(n)
     return string.format("%.10g", n)
 end
 
---- The two fields every form that draws to scale has.
-function common.scale_fields()
+--- The two fields every form that draws to scale has. `unit` and `scale` start them with the values
+--- a drawn block kept, when they are given.
+function common.scale_fields(unit, scale)
     return {
-        {key = "unit", label = "The drawing is in", type = "choice", choices = common.UNIT_NAMES, default = common.last.unit},
-        {key = "scale", label = "Scale 1:", type = "number", default = common.last.scale},
+        {key = "unit", label = "The drawing is in", type = "choice", choices = common.UNIT_NAMES, default = unit or common.last.unit},
+        {key = "scale", label = "Scale 1:", type = "number", default = scale or common.last.scale},
     }
+end
+
+--- The tag that says which command drew a block, so that ARCHEDIT and a double-click can open its form.
+common.FORM = "ARCHFORM"
+
+--- Hidden values a block keeps to be edited later: the kind, and the unit and scale it was drawn with.
+function common.record(s, kind, unit, scale)
+    s:hidden(common.FORM, kind)
+    if unit and scale then
+        s:hidden("UNIT", unit)
+        s:hidden("SCALE", string.format("%.10g", scale))
+    end
+end
+
+--- The unit and scale a block was drawn with, or the last ones when it has none. The third is true
+--- when the block kept them.
+function common.recorded(attributes)
+    local unit, scale = attributes.UNIT, tonumber(attributes.SCALE)
+    if common.UNITS[unit or ""] and scale and scale > 0 then return unit, scale, true end
+    return common.last.unit, common.last.scale, false
 end
 
 --- Checks the unit and scale of a form. Gives a message when they are wrong.
@@ -102,6 +132,43 @@ function common.level_text(metres)
     local text = string.format("%.3f", math.abs(metres))
     if tonumber(text) == 0 then return "\194\177" .. text end
     return (metres > 0 and "+" or "-") .. text
+end
+
+-- The points of a path moved to its left by `distance`, where it turns at the meeting of the moved
+-- lines.
+function common.offset_path(points, distance, closed)
+    if distance == 0 then return points end
+    local n = #points
+    local lines = {}
+    for i = 1, closed and n or n - 1 do
+        local a, b = points[i], points[i % n + 1]
+        local dx, dy = b.x - a.x, b.y - a.y
+        local length = math.sqrt(dx * dx + dy * dy)
+        local nx, ny = -dy / length, dx / length
+        lines[i] = {a.x + nx * distance, a.y + ny * distance, dx / length, dy / length}
+    end
+    local out = {}
+    for i = 1, n do
+        local before = lines[closed and (i - 2) % n + 1 or i - 1]
+        local after = lines[closed and i or i]
+        if i == n and not closed then after = nil end
+        if i == 1 and not closed then before = nil end
+        if before and after then
+            local den = before[3] * after[4] - before[4] * after[3]
+            if math.abs(den) > 1e-9 then
+                local s = ((after[1] - before[1]) * after[4] - (after[2] - before[2]) * after[3]) / den
+                out[i] = {x = before[1] + before[3] * s, y = before[2] + before[4] * s}
+            else
+                out[i] = {x = after[1], y = after[2]}
+            end
+        elseif after then
+            out[i] = {x = after[1], y = after[2]}
+        else
+            out[i] = {x = before[1] + before[3] * math.sqrt((points[i].x - points[i - 1].x) ^ 2 + (points[i].y - points[i - 1].y) ^ 2),
+                      y = before[2] + before[4] * math.sqrt((points[i].x - points[i - 1].x) ^ 2 + (points[i].y - points[i - 1].y) ^ 2)}
+        end
+    end
+    return out
 end
 
 return common

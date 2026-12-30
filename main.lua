@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LGPL-3.0-or-later
 -- Copyright (C) 2026 Pranay Kiran
 
+local edit = require "edit"
 local grid = require "grid"
 local marks = require "marks"
 local opening = require "opening"
@@ -10,6 +11,7 @@ local stair = require "stair"
 local walls = require "wall"
 
 return {
+    ARCHEDIT = edit.command,
     GRIDLINES = grid.command,
     WALL = walls.command,
     WALLUPDATE = walls.update,

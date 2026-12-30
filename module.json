@@ -14,6 +14,13 @@
   "homepage": "https://github.com/MusaCAD/module-architecture",
   "commands": [
     {
+      "name": "ARCHEDIT",
+      "alias": "ARE",
+      "label": "Edit",
+      "description": "Opens the form of a grid line, wall, door, window, stair or room tag again, and draws it again.",
+      "icon": "icons/edit.svg"
+    },
+    {
       "name": "GRIDLINES",
       "alias": "GRL",
       "label": "Grid Lines",
@@ -189,6 +196,13 @@
       ]
     },
     {
+      "tab": "Architecture",
+      "panel": "Edit",
+      "commands": [
+        "ARCHEDIT"
+      ]
+    },
+    {
       "tab": "Architecture Annotate",
       "panel": "Marks",
       "commands": [
@@ -242,5 +256,9 @@
         "WINDOWSCHEDULE"
       ]
     }
-  ]
+  ],
+  "edit": {
+    "command": "ARCHEDIT",
+    "tag": "ARCHFORM"
+  }
 }

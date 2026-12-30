@@ -39,6 +39,7 @@ function walls.read(drawing)
                                    a.FILL, tonumber(a.HATCH))
                 if w then
                     w.ref = r
+                    if tonumber(a.SCALE) and common.UNITS[a.UNIT or ""] then w.unit, w.scale = a.UNIT, tonumber(a.SCALE) end
                     out[#out + 1] = w
                 end
             end
@@ -49,11 +50,12 @@ end
 
 --- The doors and windows of the open space: {x, y, angle, width, ref, mark}. Their position is the
 --- middle of the opening on the axis of the wall.
-function walls.openings(drawing)
+function walls.openings(drawing, skip)
     local out, space = {}, drawing:space()
+    skip = skip or {}
     for _, pattern in ipairs({"DOOR_*", "WINDOW_*"}) do
         for _, r in ipairs(drawing:references(pattern)) do
-            if r.space == space then
+            if r.space == space and not skip[r.id] then
                 local a = r:attributes()
                 local width = tonumber(a.OPEN)
                 if width and width > 0 then
@@ -291,24 +293,37 @@ function walls.sketch(w)
     s:hidden("LENGTH", string.format("%.10g", w.length))
     s:hidden("FILL", w.fill)
     s:hidden("HATCH", string.format("%.10g", w.hatch))
+    common.record(s, "wall", w.unit, w.scale)
     return s
 end
 
 --- Lays out the walls of the open drawing with the new ones and the new openings, and puts the
---- walls that are new or changed into `d`. Gives the references to erase, and how many walls
---- were drawn (the new ones, and the old ones that changed).
-function walls.refresh(d, added, openings)
-    local current = cad.current()
+--- walls that are new or changed into `d`. Gives the references to erase, how many walls
+--- were drawn (the new ones, and the old ones that changed) and the walls.
+--- `ctx` is for changes of what is there: `current`, the copy of the drawing to read, `skip`, the
+--- references (by `id`) of openings that are being replaced, `change`, what to change in walls by
+--- the `id` of their reference (`t`, `fill`, `hatch`, `unit`, `scale`), and `redo(d, opening, wall)`,
+--- which draws an opening again when its wall changed, and gives what it drew.
+function walls.refresh(d, added, openings, ctx)
+    ctx = ctx or {}
+    local current = ctx.current or cad.current()
     local list = walls.read(current)
+    for _, w in ipairs(list) do
+        local c = ctx.change and ctx.change[w.ref.id]
+        if c then
+            for k, value in pairs(c) do w[k] = value end
+            w.edited = true
+        end
+    end
     for _, w in ipairs(added or {}) do list[#list + 1] = w end
-    local all = walls.openings(current)
+    local all = walls.openings(current, ctx.skip)
     for _, o in ipairs(openings or {}) do all[#all + 1] = o end
     walls.layout(list, all)
     local erase, drawn = {}, 0
     for _, w in ipairs(list) do
         local s = walls.sketch(w)
         local name = s:name("WALL")
-        if not (w.ref and w.ref.block == name) then
+        if w.edited or not (w.ref and w.ref.block == name) then
             local r = s:place(d, "WALL", w.ax, w.ay, {angle = math.atan(w.uy, w.ux)})
             if w.ref then
                 local layer = w.ref.layer
@@ -321,44 +336,12 @@ function walls.refresh(d, added, openings)
             drawn = drawn + 1
         end
     end
-    return erase, drawn, list
-end
-
--- The points of a path moved to its left by `distance`, where it turns at the meeting of the moved
--- lines.
-local function offset_path(points, distance, closed)
-    if distance == 0 then return points end
-    local n = #points
-    local lines = {}
-    for i = 1, closed and n or n - 1 do
-        local a, b = points[i], points[i % n + 1]
-        local dx, dy = b.x - a.x, b.y - a.y
-        local length = math.sqrt(dx * dx + dy * dy)
-        local nx, ny = -dy / length, dx / length
-        lines[i] = {a.x + nx * distance, a.y + ny * distance, dx / length, dy / length}
-    end
-    local out = {}
-    for i = 1, n do
-        local before = lines[closed and (i - 2) % n + 1 or i - 1]
-        local after = lines[closed and i or i]
-        if i == n and not closed then after = nil end
-        if i == 1 and not closed then before = nil end
-        if before and after then
-            local den = before[3] * after[4] - before[4] * after[3]
-            if math.abs(den) > 1e-9 then
-                local s = ((after[1] - before[1]) * after[4] - (after[2] - before[2]) * after[3]) / den
-                out[i] = {x = before[1] + before[3] * s, y = before[2] + before[4] * s}
-            else
-                out[i] = {x = after[1], y = after[2]}
-            end
-        elseif after then
-            out[i] = {x = after[1], y = after[2]}
-        else
-            out[i] = {x = before[1] + before[3] * math.sqrt((points[i].x - points[i - 1].x) ^ 2 + (points[i].y - points[i - 1].y) ^ 2),
-                      y = before[2] + before[4] * math.sqrt((points[i].x - points[i - 1].x) ^ 2 + (points[i].y - points[i - 1].y) ^ 2)}
+    if ctx.redo then
+        for _, o in ipairs(all) do
+            if o.ref and o.wall and o.wall.edited and ctx.redo(d, o, o.wall) then erase[#erase + 1] = o.ref end
         end
     end
-    return out
+    return erase, drawn, list
 end
 
 local last = {thickness = 230, align = "Center", fill = "None"}
@@ -397,12 +380,13 @@ function walls.command()
     end
     -- The wall is on the left of the line you draw, on its right or centred on it.
     local shift = v.align == "Left" and t / 2 or v.align == "Right" and -t / 2 or 0
-    local path = offset_path(points, shift, closed)
+    local path = common.offset_path(points, shift, closed)
     local added, length = {}, 0
     for i = 1, closed and #path or #path - 1 do
         local a, b = path[i], path[i % #path + 1]
         local w = new_wall(a.x, a.y, b.x, b.y, t, v.fill, common.paper(0.6, v))
         if w then
+            w.unit, w.scale = v.unit, v.scale
             added[#added + 1] = w
             length = length + w.length
         end
@@ -413,6 +397,34 @@ function walls.command()
     if #erase > 0 then cad.erase(erase) end
     cad.echo(#added .. (#added == 1 and " wall" or " walls") .. ", " .. string.format("%.2f", length * common.UNITS[v.unit] / 1000) ..
                  " m along the axis." .. (drawn > #added and " " .. (drawn - #added) .. " more joined to the new ones." or ""))
+end
+
+--- ARCHEDIT: the thickness and fill of a wall again. The walls around it and the doors and windows
+--- on it are drawn again to fit. `redo` draws an opening again on its wall.
+function walls.edit(e, redo)
+    local ref = e.ref
+    local a = ref:attributes()
+    local unit, scale = common.recorded(a)
+    local t = tonumber(a.THICKNESS)
+    if not t then cad.echo("This wall has no thickness. Draw it again with WALL.") return end
+    local fill = (a.FILL == "Solid" or a.FILL == "Hatch") and a.FILL or "None"
+    local v = ask.form("Wall", {
+        {key = "thickness", label = "Thickness (mm)", type = "number",
+         default = tonumber(string.format("%.8g", t * ref.scale_factor * common.UNITS[unit]))},
+        {key = "fill", label = "Fill", type = "choice", choices = {"None", "Solid", "Hatch"}, default = fill},
+        table.unpack(common.scale_fields(unit, scale)),
+    })
+    if not v then return end
+    local problem = common.positive(v.thickness, "The thickness") or common.check_scale(v)
+    if problem then cad.echo(problem) return end
+    common.remember_scale(v)
+    local change = {t = common.real(v.thickness, v), fill = v.fill, hatch = common.paper(0.6, v), unit = v.unit, scale = v.scale}
+    local d = cad.drawing()
+    local erase, drawn = walls.refresh(d, {}, {}, {current = e.drawing, change = {[ref.id] = change}, redo = redo})
+    cad.place(d, {0, 0})
+    cad.erase(erase)
+    cad.echo("Wall: " .. common.number(v.thickness) .. " mm thick, " .. v.fill:lower() .. " fill." ..
+                 (drawn > 1 and " " .. (drawn - 1) .. " more drawn again to fit." or ""))
 end
 
 function walls.update()

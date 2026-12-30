@@ -15,6 +15,18 @@ Each wall, door and window is its own block, placed where it is. A door or windo
 middle of its opening, on the axis of the wall, with the same angle as the wall or turned half way
 round. `WALLUPDATE` reads these places to cut the walls again.
 
+Grid lines, walls, doors, windows, stairs and room tags also keep what `ARCHEDIT` needs to open their
+form again. A double-click on one does the same in a Musa CAD that has it.
+
+| Tag | Shown | Value |
+|---|---|---|
+| `ARCHFORM` | hidden | The kind: `grid`, `wall`, `door`, `window`, `stair` or `room`. A double-click looks for this tag |
+| `UNIT` | hidden | The unit of the drawing when it was drawn: `mm`, `cm` or `m` |
+| `SCALE` | hidden | The scale it was drawn for, such as `100` for 1:100 |
+
+Blocks of version 0.1.0 do not have these. `ARCHEDIT` opens them as well, and asks for the unit and
+scale. A double-click on them opens their attributes.
+
 ## Grid line: `GRID_*` (layer `A-GRID`)
 
 | Tag | Shown | Value |
@@ -22,9 +34,11 @@ round. `WALLUPDATE` reads these places to cut the walls again.
 | `LABEL` | yes | Label in the bubble at the start of the line. Not there when the bubble is only at the end |
 | `LABEL_END` | yes | Label in the bubble at the end. Not there when the bubble is only at the start |
 | `LENGTH` | hidden | Length of the line |
+| `ANGLE` | hidden | The way the line goes, in degrees counter-clockwise from the x axis. Up is 90 |
 
-The line goes from the insertion point to the point `LENGTH` away, in the direction of the block's
-angle. Change both labels when you rename a line.
+The line goes from the insertion point to the point `LENGTH` away, in the direction `ANGLE`, added to
+the angle of the block. The block itself is inserted without an angle, so that its bubbles read
+upright. Change both labels when you rename a line.
 
 ## Wall: `WALL_*` (layer `A-WALL`)
 
@@ -54,6 +68,8 @@ the `OPEN` of the doors and windows that are on the wall.
 | `REMARKS` | hidden | Free text for the schedule. Empty at first |
 | `OPEN` | hidden | Width of the opening in drawing units. The wall is cut by this much |
 | `WALLT` | hidden | Thickness of the wall when it was placed, in drawing units |
+| `SIDE` | hidden | The side of the wall the leaf opens to, looking from the start of the wall to its end: `Left` or `Right` |
+| `HINGE` | hidden | The end of the wall the hinge is at: `Start` or `End` |
 
 Two doors with the same `MARK` are one mark in the schedule. Their quantity is how many there are.
 
@@ -82,6 +98,7 @@ Row 1 is the first mark, below the headings.
 | `NUMBER` | yes | Number of the room |
 | `AREA` | yes | Area as shown, such as `20.00 m2` |
 | `AREA_M2` | hidden | Area in square metres, with four decimals |
+| `PERIMETER_M` | hidden | Length of the outline in metres, with four decimals. Not there on a tag of version 0.1.0 |
 
 The area is read when the tag is made. Make the tag again after the outline changed.
 
@@ -125,4 +142,5 @@ The flight is drawn in the drawing's own directions: its texts stay upright what
 | `WIDTH` | hidden | Width of the flight in millimetres |
 | `RISE` | hidden | Height from floor to floor in millimetres |
 | `DIRECTION` | hidden | `Up` or `Down` |
+| `CUT` | hidden | `Yes` when the flight has a cut line, else `No` |
 | `ANGLE` | hidden | The way the flight goes, in degrees counter-clockwise from the x axis |
