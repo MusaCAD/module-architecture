@@ -14,37 +14,232 @@
   "homepage": "https://github.com/MusaCAD/module-architecture",
   "commands": [
     {
+      "name": "GRIDLINES",
+      "alias": "GRL",
+      "label": "Grid Lines",
+      "description": "Draws structural grid lines with bubbles and labels, such as 1, 2, 3 or A, B, C.",
+      "icon": "icons/grid-lines.svg"
+    },
+    {
       "name": "WALL",
       "alias": "WAL",
       "label": "Wall",
-      "description": "Draws walls as two parallel lines with a thickness, with clean corners and T-joins."
+      "description": "Draws walls as two parallel lines with a thickness, with clean corners and T-joins.",
+      "icon": "icons/wall.svg"
     },
     {
       "name": "WALLUPDATE",
       "alias": "WLU",
       "label": "Update Walls",
-      "description": "Joins the walls and cuts the openings again after something changed."
+      "description": "Joins the walls and cuts the openings again after something changed.",
+      "icon": "icons/wall-update.svg"
     },
     {
       "name": "DOOR",
       "alias": "DRP",
       "label": "Door",
-      "description": "Places a single, double or sliding door, or an opening, on a wall and cuts the wall."
+      "description": "Places a single, double or sliding door, or an opening, on a wall and cuts the wall.",
+      "icon": "icons/door.svg"
     },
     {
       "name": "WINDOW",
       "alias": "WDW",
       "label": "Window",
-      "description": "Places a window on a wall and cuts the wall."
+      "description": "Places a window on a wall and cuts the wall.",
+      "icon": "icons/window.svg"
+    },
+    {
+      "name": "ROOMTAG",
+      "alias": "RMT",
+      "label": "Room Tag",
+      "description": "Reads the area of a closed outline and tags the room with its name, number and area.",
+      "icon": "icons/room-tag.svg"
+    },
+    {
+      "name": "LEVELMARK",
+      "alias": "LVM",
+      "label": "Level Mark",
+      "description": "Marks a level, such as +3.150, in elevation or in plan.",
+      "icon": "icons/level-mark.svg"
+    },
+    {
+      "name": "SECTIONMARK",
+      "alias": "SCM",
+      "label": "Section Marker",
+      "description": "Draws a cutting plane with its arrows and bubbles.",
+      "icon": "icons/section-mark.svg"
+    },
+    {
+      "name": "ELEVATIONMARK",
+      "alias": "ELM",
+      "label": "Elevation Marker",
+      "description": "Draws an elevation marker that points at the view it names.",
+      "icon": "icons/elevation-mark.svg"
+    },
+    {
+      "name": "NORTHARROW",
+      "alias": "NAR",
+      "label": "North Arrow",
+      "description": "Draws a north arrow, a circle or a compass, pointing where north is.",
+      "icon": "icons/north-arrow.svg"
+    },
+    {
+      "name": "STAIR",
+      "alias": "STR",
+      "label": "Stair",
+      "description": "Draws a straight flight in plan with its risers, arrow and cut line.",
+      "icon": "icons/stair.svg"
+    },
+    {
+      "name": "DOORSCHEDULE",
+      "alias": "DSC",
+      "label": "Door Schedule",
+      "description": "Lists the doors of the drawing by mark, or brings the list up to date.",
+      "icon": "icons/door-schedule.svg"
+    },
+    {
+      "name": "WINDOWSCHEDULE",
+      "alias": "WSC",
+      "label": "Window Schedule",
+      "description": "Lists the windows of the drawing by mark, or brings the list up to date.",
+      "icon": "icons/window-schedule.svg"
     }
   ],
   "ribbon": [
     {
       "tab": "Architecture",
-      "panel": "Walls",
+      "panel": "Grid",
+      "commands": [
+        "GRIDLINES"
+      ]
+    },
+    {
+      "tab": "Architecture",
+      "panel": "Building",
       "commands": [
         "WALL",
+        "DOOR",
+        "WINDOW",
+        "STAIR",
         "WALLUPDATE"
+      ],
+      "small": [
+        "WALLUPDATE"
+      ],
+      "menus": {
+        "DOOR": [
+          {
+            "label": "Single",
+            "answers": [
+              "Single"
+            ]
+          },
+          {
+            "label": "Double",
+            "answers": [
+              "Double"
+            ]
+          },
+          {
+            "label": "Sliding",
+            "answers": [
+              "Sliding"
+            ]
+          },
+          {
+            "label": "Opening",
+            "answers": [
+              "Opening"
+            ]
+          }
+        ],
+        "WINDOW": [
+          {
+            "label": "Fixed",
+            "answers": [
+              "Fixed"
+            ]
+          },
+          {
+            "label": "Casement",
+            "answers": [
+              "Casement"
+            ]
+          },
+          {
+            "label": "Sliding",
+            "answers": [
+              "Sliding"
+            ]
+          },
+          {
+            "label": "Ventilator",
+            "answers": [
+              "Ventilator"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tab": "Architecture",
+      "panel": "Rooms",
+      "commands": [
+        "ROOMTAG"
+      ]
+    },
+    {
+      "tab": "Architecture Annotate",
+      "panel": "Marks",
+      "commands": [
+        "LEVELMARK",
+        "SECTIONMARK",
+        "ELEVATIONMARK",
+        "NORTHARROW"
+      ],
+      "menus": {
+        "LEVELMARK": [
+          {
+            "label": "Elevation",
+            "answers": [
+              "Elevation"
+            ]
+          },
+          {
+            "label": "Plan",
+            "answers": [
+              "Plan"
+            ]
+          }
+        ],
+        "NORTHARROW": [
+          {
+            "label": "Arrow",
+            "answers": [
+              "Arrow"
+            ]
+          },
+          {
+            "label": "Circle",
+            "answers": [
+              "Circle"
+            ]
+          },
+          {
+            "label": "Compass",
+            "answers": [
+              "Compass"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "tab": "Architecture Annotate",
+      "panel": "Schedules",
+      "commands": [
+        "DOORSCHEDULE",
+        "WINDOWSCHEDULE"
       ]
     }
   ]

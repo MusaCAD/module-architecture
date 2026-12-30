@@ -1,12 +1,26 @@
 -- SPDX-License-Identifier: LGPL-3.0-or-later
 -- Copyright (C) 2026 Pranay Kiran
 
+local grid = require "grid"
+local marks = require "marks"
 local opening = require "opening"
+local room = require "room"
+local schedule = require "schedule"
+local stair = require "stair"
 local walls = require "wall"
 
 return {
+    GRIDLINES = grid.command,
     WALL = walls.command,
     WALLUPDATE = walls.update,
     DOOR = opening.door,
     WINDOW = opening.window,
+    ROOMTAG = room.command,
+    LEVELMARK = marks.level,
+    SECTIONMARK = marks.section,
+    ELEVATIONMARK = marks.elevation,
+    NORTHARROW = marks.north,
+    STAIR = stair.command,
+    DOORSCHEDULE = schedule.doors,
+    WINDOWSCHEDULE = schedule.windows,
 }
