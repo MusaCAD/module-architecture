@@ -12,7 +12,9 @@ local THIN = 0.18 -- mm
 local MEDIUM = 0.25 -- mm: doors, windows and stairs
 local WIDE = 0.5 -- mm: what is cut, such as the walls
 
-function sketch.new() return setmetatable({items = {}, values = {}}, sketch) end
+--- `unit` is how long a millimetre of the paper is in the drawing: the dashes of an axis or a hidden
+--- line are as long on the paper whatever the scale.
+function sketch.new(unit) return setmetatable({items = {}, values = {}, unit = unit or 1}, sketch) end
 
 local function add(s, kind, style, ...)
     s.items[#s.items + 1] = {kind = kind, style = style or "", ...}
@@ -96,7 +98,8 @@ end
 -- The dashes of an axis or a hidden line of some length, each as its start and end from 0 to 1. They
 -- are drawn one by one: a block has no linetype scale of its own, and a short axis would come out
 -- as one full line.
-local function dashes(length, style)
+local function dashes(length, style, unit)
+    length = length / unit
     local out = {}
     if style == "center" then
         local n = math.max(2, math.min(40, math.floor((length + 5) / 17 + 0.5)))
@@ -128,13 +131,13 @@ function sketch:draw(d, dx, dy)
         local broken = e.style == "center" or e.style == "hidden"
         if broken and e.kind == "line" then
             local wide, high = e[3] - e[1], e[4] - e[2]
-            for _, k in ipairs(dashes(math.sqrt(wide * wide + high * high), e.style)) do
+            for _, k in ipairs(dashes(math.sqrt(wide * wide + high * high), e.style, self.unit)) do
                 out[#out + 1] = d:line({e[1] + wide * k[1] + dx, e[2] + high * k[1] + dy}, {e[1] + wide * k[2] + dx, e[2] + high * k[2] + dy})
                 out[#out].lineweight = THIN
             end
         elseif broken and (e.kind == "circle" or e.kind == "arc") then
             local from, turn = e[4] or 0, e[5] and (e[5] - e[4]) % (2 * math.pi) or 2 * math.pi
-            for _, k in ipairs(dashes(e[3] * turn, e.style)) do
+            for _, k in ipairs(dashes(e[3] * turn, e.style, self.unit)) do
                 out[#out + 1] = d:arc({e[1] + dx, e[2] + dy}, e[3], from + turn * k[1], from + turn * k[2])
                 out[#out].lineweight = THIN
             end

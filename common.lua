@@ -15,13 +15,13 @@ common.last = {unit = "mm", scale = 100}
 --- The layers of the module, after the usual building layer names.
 common.LAYERS = {
     wall = {"A-WALL", 0xFFFFFF},
-    door = {"A-DOOR", 0x00B0F0},
-    window = {"A-GLAZ", 0x00C8FF},
-    grid = {"A-GRID", 0xFF5050},
-    stair = {"A-FLOR-STRS", 0xC8A050},
-    room = {"A-AREA-IDEN", 0x50C878},
-    symbol = {"A-ANNO-SYMB", 0xFFD040},
-    table = {"A-ANNO-TABL", 0xA0A0A0},
+    door = {"A-DOOR", 0x2F80ED},
+    window = {"A-GLAZ", 0x00A0A0},
+    grid = {"A-GRID", 0xE04040},
+    stair = {"A-FLOR-STRS", 0xB07020},
+    room = {"A-AREA-IDEN", 0x20A060},
+    symbol = {"A-ANNO-SYMB", 0xC09000},
+    table = {"A-ANNO-TABL", 0x808080},
 }
 
 --- Puts the references of a drawing on the layer of their kind.
