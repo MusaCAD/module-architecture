@@ -12,6 +12,7 @@
   "author": "Pranay Kiran",
   "description": "Grids, grid dimensions, walls, arc walls, doors, windows, stairs, room tags, level and view marks, a north arrow and door, window and room schedules, an area summary and sheet frames for building drawings.",
   "homepage": "https://github.com/MusaCAD/module-architecture",
+  "icon": "icons/architecture.svg",
   "commands": [
     {
       "name": "ARCHEDIT",
